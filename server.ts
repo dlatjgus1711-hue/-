@@ -277,10 +277,57 @@ const RESPONSE_SCHEMA = {
   ],
 };
 
+function buildAllowedOrigins(): Set<string> {
+  const origins = new Set<string>([
+    'https://dlatjgus1711-hue.github.io',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+
+  const rawEnvOrigins = [process.env.APP_URL, process.env.ALLOWED_ORIGINS]
+    .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    .join(',');
+
+  for (const entry of rawEnvOrigins.split(',')) {
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        origins.add(parsed.origin);
+      }
+    } catch {
+      // ignore malformed origin entries
+    }
+  }
+  return origins;
+}
+
 async function createServer() {
   const app = express();
+  const allowedOrigins = buildAllowedOrigins();
+
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '4mb' }));
+
+  app.use('/api', (req, res, next) => {
+    const origin = req.headers.origin;
+    if (typeof origin === 'string' && allowedOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
 
   app.post('/api/oracle/analyze', async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;

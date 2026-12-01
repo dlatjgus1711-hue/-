@@ -96,6 +96,7 @@ export function UnifiedOracleSection() {
 
   const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [isStaticHostUnavailable, setIsStaticHostUnavailable] = useState(false);
   const [readingResult, setReadingResult] = useState<OracleReadingResult | null>(null);
   const [typedStory, setTypedStory] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -290,15 +291,33 @@ export function UnifiedOracleSection() {
 
     setIsLoadingAI(true);
     setAiError(null);
+    setIsStaticHostUnavailable(false);
     setReadingResult(null);
     setTypedStory('');
     setIsTyping(false);
 
     try {
-      const apiEndpoint = `${import.meta.env.BASE_URL}api/oracle/analyze`;
+      const rawApiBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
+      let validatedApiBase = '';
+      if (rawApiBase) {
+        try {
+          const parsedBase = new URL(rawApiBase);
+          if (parsedBase.protocol === 'http:' || parsedBase.protocol === 'https:') {
+            validatedApiBase = parsedBase.toString().replace(/\/+$/, '');
+          }
+        } catch {
+          validatedApiBase = '';
+        }
+      }
+
+      const apiEndpoint = validatedApiBase
+        ? `${validatedApiBase}/api/oracle/analyze`
+        : `${import.meta.env.BASE_URL}api/oracle/analyze`;
+
       const response = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: validatedApiBase ? 'omit' : 'same-origin',
         signal: controller.signal,
         body: JSON.stringify({
           question: questionText,
@@ -320,12 +339,38 @@ export function UnifiedOracleSection() {
         }),
       });
 
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
       const rawText = await response.text();
       let payload: (Partial<OracleReadingResult> & { error?: string }) | null = null;
       try {
-        payload = rawText ? (JSON.parse(rawText) as Partial<OracleReadingResult> & { error?: string }) : null;
+        payload = rawText
+          ? (JSON.parse(rawText) as Partial<OracleReadingResult> & { error?: string })
+          : null;
       } catch {
         payload = null;
+      }
+
+      const isGithubPagesHost =
+        typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io');
+      const isStaticHostResponse =
+        !validatedApiBase &&
+        (response.status === 404 ||
+          response.status === 405 ||
+          (isGithubPagesHost && !contentType.includes('application/json')));
+
+      if (isStaticHostResponse) {
+        setIsStaticHostUnavailable(true);
+        setIsLoadingAI(false);
+        setAiError(
+          '현재 접속한 GitHub Pages는 정적 웹 호스팅이라 서버 AI 분석(/api/oracle/analyze)이 실행되지 않습니다.'
+        );
+        return;
+      }
+
+      if (!contentType.includes('application/json') && (response.redirected || response.status === 401 || response.status === 403)) {
+        throw new Error(
+          '모바일 인앱 브라우저 또는 쿠키 제한으로 서버 인증이 차단되었습니다. 기본 브라우저(Chrome·Safari)로 열어 다시 시도해 주세요.'
+        );
       }
 
       if (!response.ok) {
@@ -361,6 +406,12 @@ export function UnifiedOracleSection() {
         return;
       }
       setIsLoadingAI(false);
+      if (err instanceof TypeError) {
+        setAiError(
+          '네트워크 연결 또는 서버 통신에 실패했습니다. Wi-Fi/모바일 데이터 상태를 확인한 뒤 다시 시도해 주세요.'
+        );
+        return;
+      }
       setAiError(
         err instanceof Error
           ? err.message
@@ -400,6 +451,7 @@ export function UnifiedOracleSection() {
     setIsFlipped(false);
     setReadingResult(null);
     setAiError(null);
+    setIsStaticHostUnavailable(false);
     window.setTimeout(() => questionInputRef.current?.focus(), 50);
   };
 
@@ -887,18 +939,76 @@ export function UnifiedOracleSection() {
                   )}
 
                   {!isLoadingAI && aiError && (
-                    <div className="py-6 text-center space-y-4">
-                      <p className="text-sm text-rose-200 leading-relaxed">{aiError}</p>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void requestOracleAnalysis(selectedCard, activeQuestion, deckMode)
-                        }
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-warmGold text-midnight text-xs sm:text-sm font-bold hover:brightness-105 transition cursor-pointer"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        <span>다시 분석 요청하기</span>
-                      </button>
+                    <div className="py-5 space-y-4">
+                      {isStaticHostUnavailable ? (
+                        <div className="space-y-4 text-left">
+                          <div className="rounded-xl bg-roseGold/10 border border-roseGold/35 p-4 space-y-1.5">
+                            <span className="text-[11px] font-serif tracking-widest text-roseGold uppercase block">
+                              Static Hosting Notice · AI 서버 미연결
+                            </span>
+                            <p className="text-xs sm:text-sm text-rose-100 leading-relaxed break-keep">
+                              {aiError}
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed break-keep">
+                              모바일에서 실시간 Gemini AI 풀이를 사용하려면 백엔드 서버(
+                              <code className="text-warmGold">server.ts</code>)가 함께 실행되는
+                              주소로 접속하거나, GitHub 저장소 변수{' '}
+                              <code className="text-warmGold">VITE_API_BASE_URL</code>에 별도 배포한
+                              API 서버 주소를 연결해 주세요.
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl bg-white/[0.04] border border-warmGold/30 p-4 space-y-2">
+                            <span className="text-[11px] font-serif tracking-widest text-warmGold uppercase block">
+                              Card Symbolism Guide (오프라인 카드 기본 정보)
+                            </span>
+                            <p className="text-sm sm:text-base font-bold text-white">
+                              {selectedCard.numeral}. {selectedCard.koName}{' '}
+                              <span className="text-xs font-normal text-slate-400">
+                                ({selectedCard.enName})
+                              </span>
+                            </p>
+                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed break-keep">
+                              핵심 키워드: <span className="text-warmGold">{selectedCard.keywords}</span>
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                            <a
+                              href="#section-roulette"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-warmGold text-midnight text-xs sm:text-sm font-bold hover:brightness-105 transition"
+                            >
+                              <span>서버 없이 바로 쓰는 5초 룰렛 보기</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void requestOracleAnalysis(selectedCard, activeQuestion, deckMode)
+                              }
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 text-xs sm:text-sm transition cursor-pointer"
+                            >
+                              <RefreshCw className="w-3.5 h-3.5" />
+                              <span>다시 시도</span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center space-y-4">
+                          <p className="text-sm text-rose-200 leading-relaxed break-keep">
+                            {aiError}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void requestOracleAnalysis(selectedCard, activeQuestion, deckMode)
+                            }
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-warmGold text-midnight text-xs sm:text-sm font-bold hover:brightness-105 transition cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>다시 분석 요청하기</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
 
