@@ -1,0 +1,6 @@
+{
+  "name": "DECIDE ART : 통합 AI 결정 장애 해결 가이드",
+  "description": "24종의 아티스틱 카드 오라클과 멀티모달 AI 사진 분석, 5초 선택지 룰렛, 3단계 심리 가이드를 결합한 통합 AI 의사결정 앱입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

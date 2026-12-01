@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DECIDE ART : 통합 AI 결정 장애 해결 가이드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Pretendard, Cinzel & Cormorant Garamond -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        serif: ['Cinzel', 'Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        midnight: '#0B0E17',
+                        deepNavy: '#13182B',
+                        warmGold: '#F4C95D',
+                        roseGold: '#F4A28C',
+                        emeraldGlow: '#34D399',
+                        cyanAurora: '#38BDF8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 딥 미드나잇 네이비(#0B0E17) + 웜 골드(#F4C95D) & 로즈 골드 배경 */
+        body {
+            background-color: #0B0E17;
+            background-image: 
+                radial-gradient(circle at 14% 12%, rgba(244, 201, 93, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 86% 24%, rgba(244, 162, 140, 0.13) 0%, transparent 48%),
+                radial-gradient(circle at 50% 82%, rgba(56, 189, 248, 0.1) 0%, transparent 52%),
+                linear-gradient(170deg, #0B0E17 0%, #0E1324 52%, #13182B 100%);
+            color: #F8FAFC;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 마우스 커서를 따라다니는 오로라 스포트라이트 글로우 */
+        #aurora-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 580px;
+            height: 580px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(244, 201, 93, 0.13) 0%,
+                rgba(244, 162, 140, 0.08) 38%,
+                rgba(52, 211, 153, 0.05) 65%,
+                transparent 78%
+            );
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            filter: blur(26px);
+        }
+
+        /* 배경 별빛 파티클 캔버스 */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 글래스모피즘 패널 */
+        .glass-panel {
+            background: rgba(16, 21, 38, 0.74);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        /* 웜 골드 & 로즈 골드 그라데이션 텍스트 */
+        .text-art-gradient {
+            background: linear-gradient(135deg, #FDE68A 0%, #F4C95D 45%, #F4A28C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 섹션 구분선 */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(244, 201, 93, 0.35) 30%, rgba(244, 162, 140, 0.35) 70%, transparent 100%);
+        }
+
+        /* 덱 셔플 애니메이션 */
+        @keyframes deckCrossLeft {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            30% { transform: translateX(-54px) rotate(-13deg) scale(1.03); }
+            65% { transform: translateX(20px) rotate(6deg); }
+        }
+        @keyframes deckCrossRight {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            30% { transform: translateX(54px) rotate(13deg) scale(1.03); }
+            65% { transform: translateX(-20px) rotate(-6deg); }
+        }
+        @keyframes deckCenterPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 26px rgba(244, 201, 93, 0.28); }
+            50% { transform: scale(1.06); box-shadow: 0 0 44px rgba(244, 162, 140, 0.45), 0 0 68px rgba(244, 201, 93, 0.32); }
+        }
+
+        .shuffle-left { animation: deckCrossLeft 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        .shuffle-right { animation: deckCrossRight 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        .shuffle-center { animation: deckCenterPulse 0.65s ease-in-out infinite; }
+
+        /* 7장 아치형 스프레드 등장 애니메이션 */
+        @keyframes spreadDeal {
+            0% { opacity: 0; transform: translateY(38px) scale(0.78); }
+            100% { opacity: 1; transform: var(--spread-transform, translateY(0) rotate(0deg)); }
+        }
+
+        .oracle-spread-slot {
+            perspective: 1200px;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+            transform: var(--spread-transform, translateY(0) rotate(0deg));
+            animation: spreadDeal 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+
+        .oracle-spread-slot:hover {
+            transform: translateY(-18px) scale(1.08) rotate(0deg) !important;
+            z-index: 30;
+        }
+
+        /* 3D 카드 플립 & 앞뒷면 */
+        .oracle-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .oracle-card-inner.is-flipped {
+            transform: rotateY(180deg) !important;
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.15rem;
+            overflow: hidden;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.8), 0 0 22px rgba(244, 201, 93, 0.16);
+        }
+
+        .card-back-unified {
+            background: linear-gradient(155deg, #1b213a 0%, #0b0e17 100%);
+            border: 1.5px solid rgba(244, 201, 93, 0.62);
+        }
+
+        .card-front-food {
+            transform: rotateY(180deg);
+            background: linear-gradient(155deg, #222742 0%, #101526 100%);
+            border: 1.5px solid rgba(244, 201, 93, 0.82);
+        }
+
+        .card-front-life {
+            transform: rotateY(180deg);
+            background: linear-gradient(155deg, #241f42 0%, #111326 100%);
+            border: 1.5px solid rgba(244, 162, 140, 0.82);
+        }
+
+        /* 홀로그램 무지개 광택(Sheen) 오버레이 */
+        .holo-sheen {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(255, 255, 255, 0.3) 0%,
+                rgba(244, 201, 93, 0.2) 25%,
+                rgba(244, 162, 140, 0.16) 48%,
+                rgba(56, 189, 248, 0.14) 68%,
+                transparent 82%
+            );
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        .oracle-card-inner:hover .holo-sheen,
+        .oracle-card-inner.is-flipped .holo-sheen {
+            opacity: 1;
+        }
+
+        /* 다지선다 룰렛 하이라이트 */
+        .choice-highlight {
+            border-color: #F4C95D !important;
+            background: rgba(244, 201, 93, 0.16) !important;
+            box-shadow: 0 0 24px rgba(244, 201, 93, 0.35);
+            transform: scale(1.03);
+        }
+
+        .choice-winner {
+            border-color: #F4A28C !important;
+            background: linear-gradient(135deg, rgba(244, 201, 93, 0.22), rgba(244, 162, 140, 0.22)) !important;
+            box-shadow: 0 0 34px rgba(244, 162, 140, 0.45);
+            transform: scale(1.05);
+        }
+
+        /* 타자기 커서 애니메이션 */
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .typing-cursor::after {
+            content: '▍';
+            color: #F4C95D;
+            margin-left: 2px;
+            animation: blinkCursor 0.85s infinite;
+        }
+
+        /* 통합 입력창 드래그 앤 드롭 하이라이트 */
+        .drop-zone-active {
+            border-color: #F4C95D !important;
+            background: rgba(244, 201, 93, 0.1) !important;
+            box-shadow: 0 0 32px rgba(244, 201, 93, 0.28);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-warmGold/30 selection:text-warmGold relative">
+
+    <!-- 배경 별빛 파티클 캔버스 & 마우스 오로라 스포트라이트 글로우 -->
+    <canvas id="starfield"></canvas>
+    <div id="aurora-cursor"></div>
+
+    <!-- 상단 미니멀 고정 헤더 -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-midnight/85 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#" class="flex items-center gap-2.5 shrink-0">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-warmGold to-roseGold flex items-center justify-center text-midnight font-serif font-bold text-sm shadow-md shadow-warmGold/25">✦</span>
+                <div>
+                    <span class="font-serif font-bold tracking-wider text-sm sm:text-base text-white block leading-none">DECIDE ART</span>
+                    <span class="text-[10px] text-warmGold/85 tracking-widest block mt-0.5">UNIFIED AI ORACLE</span>
+                </div>
+            </a>
+
+            <!-- 섹션 앵커 이동 네비게이션 -->
+            <nav class="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto py-1">
+                <a href="#section-oracle" class="px-3 py-1.5 rounded-full bg-warmGold/15 hover:bg-warmGold/25 border border-warmGold/45 text-warmGold text-xs font-medium whitespace-nowrap transition">
+                    ✦ 통합 AI 카드 오라클
+                </a>
+                <a href="#section-roulette" class="px-3 py-1.5 rounded-full bg-cyanAurora/15 hover:bg-cyanAurora/25 border border-cyanAurora/40 text-cyanAurora text-xs font-medium whitespace-nowrap transition">
+                    ⚡ 직접 선택지 룰렛
+                </a>
+                <a href="#section-guide" class="px-3 py-1.5 rounded-full bg-emeraldGlow/15 hover:bg-emeraldGlow/25 border border-emeraldGlow/40 text-emeraldGlow text-xs font-medium whitespace-nowrap transition">
+                    🧭 심리 가이드
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24">
+
+        <!-- 히어로 타이틀 영역 -->
+        <section class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-warmGold/35 text-xs text-warmGold mb-4">
+                <span>🍽️ 14종의 미식 카드</span>
+                <span class="text-white/25">×</span>
+                <span>🧭 10종의 일상·무드 카드</span>
+                <span class="text-white/25">×</span>
+                <span>📷 멀티모달 AI 분석</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-3.5">
+                오늘 뭐 먹을지, 뭘 선택할지<br class="hidden sm:inline" />
+                <span class="text-art-gradient">한 번의 질문과 사진으로</span> 결정하세요
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300/85 leading-relaxed break-keep">
+                메뉴 고민부터 쇼핑, 약속, 휴식, 복합 고민까지 나누지 말고 한 번에 물어보세요.<br class="hidden sm:inline" />
+                AI가 24종의 아티스틱 카드를 섞고 사진과 질문을 함께 읽어 명쾌한 해답을 제안합니다.
+            </p>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 섹션 1: 통합 AI 카드 오라클 (단일 질문 + 단일 사진 첨부 + 통합 덱)    -->
+        <!-- ===================================================================== -->
+        <section id="section-oracle" class="scroll-mt-24 mb-20">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 md:p-11 shadow-2xl border border-warmGold/30 relative overflow-hidden">
+                <!-- 은은한 배경 글로우 오브 -->
+                <div class="absolute -top-32 left-1/4 w-96 h-96 bg-warmGold/12 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-32 right-1/4 w-96 h-96 bg-roseGold/12 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- STEP 1: 단일 통합 질문 & 사진 첨부 패널 -->
+                <div id="oracle-stage-input" class="max-w-3xl mx-auto text-center relative z-10">
+                    <span class="font-serif text-xs tracking-[0.26em] text-warmGold uppercase block mb-2">
+                        Step 01 · Unified Question & Photo Oracle
+                    </span>
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2.5">
+                        어떤 메뉴나 일상의 선택이 고민되시나요?
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-6 break-keep">
+                        음식, 쇼핑, 약속, 휴식, 또는 복합 고민을 적거나 <span class="text-warmGold font-medium">냉장고·메뉴판·아이템 사진</span>을 한 번에 올려주세요.
+                    </p>
+
+                    <!-- 덱 모드 선택 필(Pill) 버튼 -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-5" role="group" aria-label="카드 덱 모드 선택">
+                        <button type="button" class="deck-mode-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all bg-gradient-to-r from-warmGold/25 to-roseGold/25 border-warmGold text-warmGold shadow-md shadow-warmGold/15" data-mode="all">
+                            ✨ 전체 통합 (음식 + 일상)
+                        </button>
+                        <button type="button" class="deck-mode-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all bg-white/[0.04] border-white/15 text-slate-300 hover:border-warmGold/50 hover:text-warmGold" data-mode="food">
+                            🍽️ 음식·메뉴만
+                        </button>
+                        <button type="button" class="deck-mode-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all bg-white/[0.04] border-white/15 text-slate-300 hover:border-roseGold/50 hover:text-roseGold" data-mode="life">
+                            🧭 일상·소비·휴식만
+                        </button>
+                    </div>
+
+                    <!-- 단일 통합 입력창 + 단일 사진 첨부 인터페이스 -->
+                    <div id="unified-drop-zone" class="rounded-2xl bg-midnight/90 border border-warmGold/45 focus-within:border-warmGold focus-within:ring-2 focus-within:ring-warmGold/25 transition-all p-2.5 sm:p-3 mb-4 shadow-inner">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div class="relative flex-1 flex items-center">
+                                <input 
+                                    type="text" 
+                                    id="unified-question-input" 
+                                    class="w-full pl-3.5 pr-9 py-2.5 sm:py-3 bg-transparent text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none"
+                                    placeholder="예: 오늘 저녁 메뉴랑 뭐 하고 놀지 골라줘! (사진 드래그 또는 Ctrl+V 가능)"
+                                    maxlength="120"
+                                />
+                                <button 
+                                    type="button" 
+                                    id="unified-clear-btn" 
+                                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 text-xs px-2 py-1"
+                                    aria-label="질문 지우기"
+                                >✕</button>
+                            </div>
+
+                            <!-- 단일 사진 첨부 버튼 -->
+                            <div class="flex items-center justify-end shrink-0 border-t sm:border-t-0 sm:border-l border-white/10 pt-2 sm:pt-0 sm:pl-2.5">
+                                <input type="file" id="unified-file-input" accept="image/*" class="hidden" />
+                                <button 
+                                    type="button" 
+                                    id="unified-attach-btn" 
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-warmGold/15 to-roseGold/15 hover:from-warmGold/25 hover:to-roseGold/25 text-warmGold border border-warmGold/40 text-xs sm:text-sm font-medium transition active:scale-95"
+                                >
+                                    <span>📷</span>
+                                    <span>사진 첨부</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 첨부된 사진 둥근 썸네일 미리보기 & 상태 배지 -->
+                        <div id="unified-preview-bar" class="hidden mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-3 px-2 text-left">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img id="unified-preview-img" src="" alt="첨부한 사진 미리보기" class="w-12 h-12 rounded-full object-cover border-2 border-warmGold/65 shrink-0 shadow-md" />
+                                <div class="min-w-0">
+                                    <p id="unified-preview-name" class="text-xs sm:text-sm text-white font-medium truncate">attached_image.jpg</p>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] text-emeraldGlow mt-0.5 font-medium">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emeraldGlow animate-pulse"></span>
+                                        사진 분석 준비 완료
+                                    </span>
+                                </div>
+                            </div>
+                            <button 
+                                type="button" 
+                                id="unified-remove-img-btn" 
+                                class="w-7 h-7 rounded-full bg-white/10 hover:bg-roseGold/25 text-slate-300 hover:text-rose-200 flex items-center justify-center text-sm transition shrink-0"
+                                aria-label="첨부 사진 삭제"
+                                title="첨부 사진 삭제"
+                            >×</button>
+                        </div>
+                    </div>
+
+                    <!-- 안내/경고 메시지 -->
+                    <div id="unified-input-alert" class="hidden mb-4 px-4 py-2 rounded-xl bg-roseGold/15 border border-roseGold/40 text-rose-200 text-xs sm:text-sm">
+                        고민 질문을 입력하거나 사진을 첨부해 주세요!
+                    </div>
+
+                    <!-- 빠른 예시 칩 버튼 4개 -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
+                        <span class="text-xs text-slate-400 mr-1">빠른 예시:</span>
+                        <button type="button" class="quick-example-chip px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-warmGold/15 text-slate-300 hover:text-warmGold border border-white/10 hover:border-warmGold/40 text-xs transition" data-mode="all">
+                            오늘 저녁 메뉴 + 힐링 코스 추천 ✨
+                        </button>
+                        <button type="button" class="quick-example-chip px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-roseGold/15 text-slate-300 hover:text-roseGold border border-white/10 hover:border-roseGold/40 text-xs transition" data-mode="life">
+                            이 아이템 살까 말까? 🛍️
+                        </button>
+                        <button type="button" class="quick-example-chip px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-warmGold/15 text-slate-300 hover:text-warmGold border border-white/10 hover:border-warmGold/40 text-xs transition" data-mode="food">
+                            냉장고 속 재료로 뭐 해 먹을까? 🍳
+                        </button>
+                        <button type="button" class="quick-example-chip px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-roseGold/15 text-slate-300 hover:text-roseGold border border-white/10 hover:border-roseGold/40 text-xs transition" data-mode="life">
+                            주말에 집에서 쉴까 나갈까? 🌿
+                        </button>
+                    </div>
+
+                    <!-- 메인 액션 버튼 -->
+                    <button 
+                        id="unified-shuffle-btn" 
+                        class="inline-flex items-center justify-center gap-2.5 px-8 sm:px-10 py-4 rounded-full bg-gradient-to-r from-warmGold via-amber-200 to-roseGold text-midnight font-bold text-sm sm:text-base shadow-lg shadow-warmGold/25 hover:shadow-warmGold/45 hover:scale-[1.03] active:scale-95 transition-all duration-300"
+                    >
+                        <span>카드 섞기 & 직감으로 고르기 ✨</span>
+                    </button>
+                </div>
+
+                <!-- STEP 2: 셔플 애니메이션 스테이지 -->
+                <div id="oracle-stage-shuffling" class="hidden py-12 text-center relative z-10">
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
+                        <span id="shuffling-mode-tag" class="px-3 py-1 rounded-full bg-warmGold/15 border border-warmGold/40 text-xs text-warmGold font-medium"></span>
+                        <span id="shuffling-question-badge" class="px-4 py-1 rounded-full bg-white/5 border border-white/15 text-xs sm:text-sm text-slate-200 max-w-lg truncate"></span>
+                    </div>
+                    
+                    <div class="relative w-40 h-60 mx-auto mb-8 flex items-center justify-center">
+                        <div class="shuffle-left absolute inset-0 rounded-2xl bg-gradient-to-br from-[#1f2440] to-[#0b0e17] border border-warmGold/55 shadow-xl"></div>
+                        <div class="shuffle-right absolute inset-0 rounded-2xl bg-gradient-to-br from-[#1f2440] to-[#0b0e17] border border-roseGold/55 shadow-xl"></div>
+                        <div class="shuffle-center relative w-full h-full rounded-2xl bg-gradient-to-br from-[#252b4a] to-[#0d1120] border-2 border-warmGold shadow-2xl flex items-center justify-center p-3">
+                            <!-- 아르누보 황금 클로슈 + 천체 나침반 통합 문양 -->
+                            <svg class="w-24 h-24 text-warmGold" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="60" cy="60" r="48" stroke-dasharray="2.5 2.5" stroke-opacity="0.7"/>
+                                <polygon points="60,14 66,46 98,52 66,58 60,90 54,58 22,52 54,46" stroke="#F4A28C" stroke-width="1.1" fill="rgba(244,162,140,0.08)"/>
+                                <path d="M30 72C30 55 43 43 60 43C77 43 90 55 90 72H30Z" fill="rgba(244,201,93,0.16)" stroke="#F4C95D"/>
+                                <circle cx="60" cy="38" r="4" fill="#F4C95D"/>
+                                <line x1="24" y1="77" x2="96" y2="77" stroke="#F4C95D" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h3 id="shuffling-status-title" class="text-lg sm:text-xl font-bold text-white mb-1.5 animate-pulse">
+                        AI 오라클이 24종의 미식·일상 카드를 셔플하고 있습니다...
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">잠시 숨을 고르며 직감이 이끄는 한 장을 떠올려 보세요.</p>
+                </div>
+
+                <!-- STEP 3: 7장 아치형 스프레드 선택 스테이지 -->
+                <div id="oracle-stage-spread" class="hidden relative z-10">
+                    <div class="text-center mb-6 sm:mb-10">
+                        <span class="font-serif text-xs tracking-[0.25em] text-warmGold uppercase block mb-1.5">
+                            Step 02 · Choose One Card By Intuition
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2.5">
+                            지금 가장 시선이 머무는 카드 1장을 직감으로 고르세요
+                        </h3>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <span id="spread-mode-badge" class="px-3 py-1 rounded-full bg-roseGold/15 border border-roseGold/40 text-roseGold text-xs font-medium"></span>
+                            <span id="spread-question-badge" class="px-4 py-1 rounded-full bg-warmGold/10 border border-warmGold/35 text-warmGold text-xs sm:text-sm max-w-xl truncate"></span>
+                        </div>
+                    </div>
+
+                    <!-- 7장 아치형 스프레드 컨테이너 -->
+                    <div id="unified-spread-container" class="flex flex-wrap md:flex-nowrap items-center justify-center gap-3 sm:gap-4 md:gap-3 lg:gap-4 py-4 md:py-8 min-h-[260px] sm:min-h-[300px]">
+                        <!-- JS로 7장의 통합 카드 뒷면 렌더링 -->
+                    </div>
+
+                    <div class="text-center mt-6">
+                        <button type="button" class="oracle-reset-btn text-xs text-slate-400 hover:text-warmGold underline underline-offset-4 transition">
+                            ← 질문·사진·덱 모드 다시 설정하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: 선택된 카드 3D 플립 공개 & Gemini 멀티모달 AI 실시간 풀이 -->
+                <div id="oracle-stage-reading" class="hidden relative z-10">
+                    <div class="text-center mb-8 space-y-2.5">
+                        <span class="font-serif text-xs tracking-[0.25em] text-warmGold uppercase block">
+                            Step 03 · Unified Multimodal Revelation
+                        </span>
+                        <p id="reading-question-display" class="text-sm sm:text-base text-slate-200 font-medium"></p>
+
+                        <!-- 첨부 사진이 있을 경우 상단에 표시되는 '함께 분석한 사진' 썸네일 배지 -->
+                        <div id="reading-photo-badge" class="hidden inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emeraldGlow/12 border border-emeraldGlow/40 text-xs text-emeraldGlow">
+                            <img id="reading-photo-thumb" src="" alt="함께 분석한 사진" class="w-6 h-6 rounded-full object-cover border border-emeraldGlow/60" />
+                            <span>📷 함께 분석한 사진이 리딩에 반영되었습니다</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-5xl mx-auto">
+                        <!-- 좌측: 선택된 카드 3D 플립 -->
+                        <div class="lg:col-span-5 flex flex-col items-center">
+                            <div class="w-56 h-80 sm:w-64 sm:h-96 perspective-[1400px]">
+                                <div id="revealed-card-inner" class="oracle-card-inner w-full h-full">
+                                    <div class="card-face card-back-unified" id="revealed-card-back"></div>
+                                    <div class="card-face" id="revealed-card-front"></div>
+                                </div>
+                            </div>
+                            <span class="mt-3 text-[11px] text-slate-400">카드를 클릭하면 앞·뒷면을 다시 뒤집어 볼 수 있습니다</span>
+                        </div>
+
+                        <!-- 우측: Gemini 멀티모달 AI 풀이 결과 카드 -->
+                        <div class="lg:col-span-7">
+                            <div class="rounded-2xl bg-midnight/85 border border-warmGold/35 p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                                <!-- 로딩 인디케이터 -->
+                                <div id="oracle-ai-loading" class="py-10 text-center">
+                                    <div class="inline-flex items-center gap-2 mb-3">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-warmGold animate-bounce"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-roseGold animate-bounce [animation-delay:0.15s]"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emeraldGlow animate-bounce [animation-delay:0.3s]"></span>
+                                    </div>
+                                    <h4 class="text-base sm:text-lg font-bold text-white mb-1">
+                                        AI 오라클이 질문과 카드의 상징을 깊이 읽어내고 있습니다...
+                                    </h4>
+                                    <p class="text-xs text-slate-400">잠시만 기다려 주세요. 명쾌한 결정과 실천 팁을 정리 중입니다.</p>
+                                </div>
+
+                                <!-- AI 풀이 본문 -->
+                                <div id="oracle-ai-content" class="hidden space-y-5">
+                                    <!-- ① 명쾌한 최종 결정 결론 배지 -->
+                                    <div>
+                                        <span class="text-[11px] font-serif tracking-widest text-warmGold uppercase block mb-1.5">
+                                            Final Decision Verdict
+                                        </span>
+                                        <div id="oracle-verdict-badge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-warmGold/25 via-roseGold/20 to-emeraldGlow/15 border border-warmGold/55 text-warmGold font-bold text-base sm:text-lg shadow-md"></div>
+                                    </div>
+
+                                    <!-- ② 질문·사진·카드 상징을 엮은 3~4문장 풀이 (타이핑 애니메이션) -->
+                                    <div class="pt-2 border-t border-white/10">
+                                        <span class="text-[11px] font-serif tracking-widest text-roseGold uppercase block mb-2">
+                                            AI Oracle Interpretation
+                                        </span>
+                                        <p id="oracle-reading-story" class="text-sm sm:text-base text-slate-200 leading-relaxed break-keep"></p>
+                                    </div>
+
+                                    <!-- ③ 오늘 바로 실행할 1줄 행동 팁 & 행운의 페어링 추천 -->
+                                    <div class="rounded-xl bg-white/[0.04] border border-emeraldGlow/30 p-4">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="text-base leading-none mt-0.5">🍀</span>
+                                            <div>
+                                                <span class="text-xs font-bold text-emeraldGlow block mb-0.5">
+                                                    오늘 바로 실행할 1줄 행동 팁 & 행운의 페어링 추천
+                                                </span>
+                                                <p id="oracle-action-pairing" class="text-xs sm:text-sm text-slate-200 leading-snug break-keep"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 하단 액션 버튼 -->
+                            <div class="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                                <button type="button" id="oracle-redraw-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-warmGold to-roseGold text-midnight font-bold text-xs sm:text-sm shadow-lg shadow-warmGold/20 hover:scale-[1.02] active:scale-95 transition">
+                                    <span>🔄 다른 카드로 다시 뽑기</span>
+                                </button>
+                                <button type="button" class="oracle-reset-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 text-xs sm:text-sm transition">
+                                    <span>✍️ 새 질문·사진으로 시작하기</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 구분선 -->
+        <div class="section-divider my-16"></div>
+
+        <!-- ===================================================================== -->
+        <!-- 섹션 2: 직접 선택지 5초 결정기 (2~4지선다 룰렛)                       -->
+        <!-- ===================================================================== -->
+        <section id="section-roulette" class="scroll-mt-24 mb-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanAurora/15 border border-cyanAurora/40 text-cyanAurora font-serif text-xs tracking-[0.22em] uppercase mb-2">
+                        SUB TOOL · 5-SECOND CHOICE ROULETTE
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">
+                        직접 선택지 5초 결정기 <span class="text-cyanAurora font-normal text-lg sm:text-xl">| 2~4지선다 룰렛</span>
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400">후보 2~4개를 이미 정해두었을 때 순차 점등으로 5초 만에 단 1개를 확정하는 도구</p>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 md:p-10 border border-cyanAurora/25 relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-cyanAurora/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-warmGold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-3xl mx-auto relative z-10">
+                    <!-- 빠른 예시 프리셋 버튼 -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-6 text-xs">
+                        <span class="text-slate-400 mr-1">빠른 예시 채우기:</span>
+                        <button type="button" class="preset-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyanAurora/15 text-slate-300 hover:text-cyanAurora border border-white/10 transition" data-choices="짜장면,짬뽕">짜장면 vs 짬뽕</button>
+                        <button type="button" class="preset-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyanAurora/15 text-slate-300 hover:text-cyanAurora border border-white/10 transition" data-choices="감성 로스터리 카페 A,조용한 북카페 B">카페 A vs 카페 B</button>
+                        <button type="button" class="preset-btn px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyanAurora/15 text-slate-300 hover:text-cyanAurora border border-white/10 transition" data-choices="오늘 헬스장 가기,집에서 푹 쉬기,동네 한 바퀴 산책">저녁 루틴 3파전</button>
+                    </div>
+
+                    <!-- 선택지 입력 폼 -->
+                    <div id="choice-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+                        <div class="choice-box relative flex items-center bg-midnight/85 border border-white/15 rounded-2xl px-4 py-3.5 transition-all duration-200">
+                            <span class="font-serif text-warmGold text-sm font-bold mr-3">01</span>
+                            <input type="text" class="choice-input w-full bg-transparent text-white placeholder-slate-500 text-sm focus:outline-none" placeholder="첫 번째 선택지 (예: 짜장면)" maxlength="30">
+                        </div>
+                        <div class="choice-box relative flex items-center bg-midnight/85 border border-white/15 rounded-2xl px-4 py-3.5 transition-all duration-200">
+                            <span class="font-serif text-warmGold text-sm font-bold mr-3">02</span>
+                            <input type="text" class="choice-input w-full bg-transparent text-white placeholder-slate-500 text-sm focus:outline-none" placeholder="두 번째 선택지 (예: 짬뽕)" maxlength="30">
+                        </div>
+                        <div class="choice-box relative flex items-center bg-midnight/85 border border-white/15 rounded-2xl px-4 py-3.5 transition-all duration-200">
+                            <span class="font-serif text-slate-400 text-sm font-bold mr-3">03</span>
+                            <input type="text" class="choice-input w-full bg-transparent text-white placeholder-slate-500 text-sm focus:outline-none" placeholder="세 번째 선택지 (선택 사항)" maxlength="30">
+                        </div>
+                        <div class="choice-box relative flex items-center bg-midnight/85 border border-white/15 rounded-2xl px-4 py-3.5 transition-all duration-200">
+                            <span class="font-serif text-slate-400 text-sm font-bold mr-3">04</span>
+                            <input type="text" class="choice-input w-full bg-transparent text-white placeholder-slate-500 text-sm focus:outline-none" placeholder="네 번째 선택지 (선택 사항)" maxlength="30">
+                        </div>
+                    </div>
+
+                    <div id="custom-alert" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-roseGold/15 border border-roseGold/40 text-rose-200 text-xs sm:text-sm text-center">
+                        최소 2개 이상의 선택지를 입력해 주세요!
+                    </div>
+
+                    <div class="flex items-center justify-center gap-3">
+                        <button id="decide-now-btn" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-cyanAurora via-sky-300 to-warmGold text-midnight font-bold text-sm sm:text-base shadow-lg shadow-cyanAurora/25 hover:shadow-cyanAurora/40 hover:scale-[1.02] active:scale-95 transition-all duration-300">
+                            ⚡ 5초 운명 결정 시작
+                        </button>
+                        <button id="clear-choices-btn" class="px-4 py-3.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/10 text-xs sm:text-sm transition">
+                            비우기
+                        </button>
+                    </div>
+
+                    <!-- 결과 발표 카드 영역 -->
+                    <div id="custom-result-area" class="hidden mt-8 pt-8 border-t border-white/10 text-center">
+                        <p class="font-serif text-xs uppercase tracking-[0.22em] text-cyanAurora mb-2">Destiny Has Spoken</p>
+                        <div class="inline-block px-7 py-5 rounded-2xl bg-gradient-to-br from-cyanAurora/15 via-midnight to-roseGold/15 border border-roseGold/50 shadow-xl">
+                            <p class="text-xs text-slate-300 mb-1">망설임 끝! 지금 당신이 선택할 최종 후보는</p>
+                            <h3 id="winner-text" class="text-2xl sm:text-3xl font-bold text-art-gradient my-1.5"></h3>
+                            <p id="winner-subtext" class="text-xs sm:text-sm text-slate-300/90 mt-2"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 구분선 -->
+        <div class="section-divider my-16"></div>
+
+        <!-- ===================================================================== -->
+        <!-- 섹션 3: 결정 피로를 줄이는 3단계 심리 가이드                          -->
+        <!-- ===================================================================== -->
+        <section id="section-guide" class="scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldGlow/15 border border-emeraldGlow/40 text-emeraldGlow font-serif text-xs tracking-[0.22em] uppercase mb-2">
+                        PSYCHOLOGY · DECISION FATIGUE GUIDE
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">
+                        결정 피로를 줄이는 3단계 심리 가이드
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400">일상 속에서도 스스로 단호해지는 3가지 심리학 원칙</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 1) 동전 던지기 투사 효과 -->
+                <article class="glass-panel rounded-3xl p-7 border border-white/10 hover:border-warmGold/45 transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-warmGold/10 border border-warmGold/35 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6 text-warmGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 7v10M9.5 9.5C9.5 8.5 10.6 8 12 8s2.5.5 2.5 1.5S13.4 11 12 11s-2.5.5-2.5 1.5S10.6 14 12 14s2.5-.5 2.5-1.5"/>
+                            </svg>
+                        </div>
+                        <span class="font-serif text-xs text-warmGold tracking-widest">STAGE 01 · PROJECTION</span>
+                        <h3 class="text-xl font-bold text-white mt-1 mb-3">동전 던지기 투사 효과</h3>
+                        <p class="text-sm text-slate-300/85 leading-relaxed">
+                            동전을 공중에 던지는 순간, 결과는 중요하지 않습니다. 동전이 떨어지기 직전 <span class="text-warmGold font-medium">"제발 앞면이 나와라!"</span>라고 내 마음이 간절히 바라는 쪽이 이미 당신의 진짜 답이기 때문입니다.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+                        <span>핵심 키워드</span>
+                        <span class="text-warmGold">#무의식의_투사효과</span>
+                    </div>
+                </article>
+
+                <!-- 2) 10-10-10 법칙 -->
+                <article class="glass-panel rounded-3xl p-7 border border-white/10 hover:border-roseGold/45 transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-roseGold/10 border border-roseGold/35 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6 text-roseGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M5 3h14M5 21h14M7 3v4.5a5 5 0 0 0 2.2 4.1L12 13.5l2.8-1.9A5 5 0 0 0 17 7.5V3M7 21v-4.5a5 5 0 0 1 2.2-4.1L12 10.5l2.8 1.9a5 5 0 0 1 2.2 4.1V21"/>
+                            </svg>
+                        </div>
+                        <span class="font-serif text-xs text-roseGold tracking-widest">STAGE 02 · 10-10-10 RULE</span>
+                        <h3 class="text-xl font-bold text-white mt-1 mb-3">10-10-10 법칙</h3>
+                        <p class="text-sm text-slate-300/85 leading-relaxed">
+                            지금의 선택이 <span class="text-roseGold font-medium">10분 뒤, 10개월 뒤, 그리고 10년 뒤</span>의 나에게 어떤 영향을 줄지 질문해 보세요. 10개월 뒤에도 기억나지 않을 사소한 고민이라면 지금 에너지를 아껴야 합니다.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+                        <span>핵심 키워드</span>
+                        <span class="text-roseGold">#시간_원근법</span>
+                    </div>
+                </article>
+
+                <!-- 3) 2분 컷 규칙 -->
+                <article class="glass-panel rounded-3xl p-7 border border-white/10 hover:border-emeraldGlow/45 transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldGlow/10 border border-emeraldGlow/35 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6 text-emeraldGlow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <circle cx="12" cy="13" r="8"/>
+                                <path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>
+                            </svg>
+                        </div>
+                        <span class="font-serif text-xs text-emeraldGlow tracking-widest">STAGE 03 · 2-MINUTE CUT</span>
+                        <h3 class="text-xl font-bold text-white mt-1 mb-3">2분 컷 규칙</h3>
+                        <p class="text-sm text-slate-300/85 leading-relaxed">
+                            일상의 90%의 결정은 나중에 다시 바꿀 수 있는 <span class="text-emeraldGlow font-medium">'가역적 선택'</span>입니다. 점심 메뉴나 옷차림처럼 되돌릴 수 있는 선택은 타이머 2분 안에 결정하고 즉시 행동으로 옮기세요.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+                        <span>핵심 키워드</span>
+                        <span class="text-emeraldGlow">#완벽주의_내려놓기</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="relative z-10 border-t border-white/10 py-8 text-center text-xs text-slate-500">
+        <p class="font-serif tracking-widest text-warmGold/80 mb-1">DECIDE ART · UNIFIED AI DECISION ORACLE</p>
+        <p>통합 AI 카드 오라클 (24종 미식·일상 카드 + 멀티모달 사진 분석) · 직접 선택지 룰렛 · 3단계 심리 가이드</p>
+    </footer>
+
+    <script>
+        /**
+         * 1. 배경 별빛 파티클 캔버스 & 마우스 커서 오로라 스포트라이트 글로우
+         */
+        (function initStarfieldAndAurora() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            const aurora = document.getElementById('aurora-cursor');
+            let stars = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                createStars();
+            }
+
+            function createStars() {
+                const count = Math.min(115, Math.floor((canvas.width * canvas.height) / 13500));
+                stars = [];
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 1.45 + 0.4,
+                        alpha: Math.random() * 0.75 + 0.2,
+                        speed: (Math.random() - 0.5) * 0.015,
+                        color: i % 3 === 0 ? '#F4C95D' : (i % 5 === 0 ? '#F4A28C' : (i % 7 === 0 ? '#34D399' : '#E2E8F0'))
+                    });
+                }
+            }
+
+            function animateStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of stars) {
+                    s.alpha += s.speed;
+                    if (s.alpha > 0.92 || s.alpha < 0.15) s.speed = -s.speed;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = s.color;
+                    ctx.globalAlpha = s.alpha;
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animateStars);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('mousemove', (e) => {
+                aurora.style.left = `${e.clientX}px`;
+                aurora.style.top = `${e.clientY}px`;
+            });
+
+            resizeCanvas();
+            animateStars();
+        })();
+
+
+        /**
+         * 2. 통합 카드 덱 데이터 (음식 카드 14종 + 일상/무드 카드 10종 = 총 24종)
+         */
+        const FOOD_CARDS = [
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "I",
+                enName: "SPICY TTEOKBOKKI",
+                koName: "매콤달콤 떡볶이",
+                keywords: "화끈한 매콤함 · 스트레스 해소 · 강렬한 에너지",
+                accent: "text-rose-400",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M22 66H98C96 86 80 96 60 96C40 96 24 86 22 66Z" fill="rgba(244,63,94,0.2)" stroke="#F4C95D"/>
+                    <path d="M28 66C38 60 50 70 60 64C70 58 82 70 92 66" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round"/>
+                    <rect x="36" y="48" width="22" height="9" rx="4.5" transform="rotate(-14 36 48)" fill="rgba(255,255,255,0.16)" stroke="#fda4af"/>
+                    <rect x="60" y="44" width="24" height="9" rx="4.5" transform="rotate(12 60 44)" fill="rgba(255,255,255,0.16)" stroke="#fda4af"/>
+                    <path d="M44 34C42 28 47 24 45 18M62 32C60 26 65 22 63 16M78 35C76 29 81 25 79 19" stroke="#F4C95D" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "II",
+                enName: "RICH TONKOTSU RAMEN",
+                koName: "진한 돈코츠 라멘",
+                keywords: "깊고 진한 온기 · 든든한 포만감 · 집중의 미학",
+                accent: "text-amber-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M24 62H96C94 84 78 96 60 96C42 96 26 84 24 62Z" fill="rgba(245,158,11,0.18)" stroke="#F4C95D"/>
+                    <line x1="20" y1="36" x2="98" y2="28" stroke="#F4C95D" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="20" y1="42" x2="98" y2="36" stroke="#F4C95D" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M42 40V62M50 39V62M58 38V62" stroke="#fde68a" stroke-linecap="round"/>
+                    <ellipse cx="74" cy="56" rx="10" ry="6" fill="rgba(251,191,36,0.28)" stroke="#fbbf24"/>
+                    <circle cx="74" cy="56" r="3" fill="#f59e0b"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "III",
+                enName: "GOLDEN CRISPY CHICKEN",
+                koName: "바삭한 황금 치킨",
+                keywords: "모두를 웃게 하는 정답 · 바삭한 축제 · 최고의 보상",
+                accent: "text-warmGold",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M44 52C44 38 56 30 68 34C80 38 84 52 76 64C70 72 58 72 50 66L36 80C33 83 28 81 30 77L44 52Z" fill="rgba(244,201,93,0.28)" stroke="#F4C95D" stroke-width="1.8"/>
+                    <circle cx="29" cy="82" r="4" stroke="#fde68a"/>
+                    <path d="M84 26L86 32L92 34L86 36L84 42L82 36L76 34L82 32L84 26Z" fill="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "IV",
+                enName: "FRESH SALMON POKE",
+                koName: "신선한 연어 포케",
+                keywords: "산뜻한 밸런스 · 가벼운 리프레시 · 맑은 컨디션",
+                accent: "text-emerald-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M24 64H96C94 84 78 96 60 96C42 96 26 84 24 64Z" fill="rgba(52,211,153,0.16)" stroke="#F4C95D"/>
+                    <path d="M34 62C36 48 48 44 56 54C48 62 40 64 34 62Z" fill="rgba(244,162,140,0.4)" stroke="#F4A28C"/>
+                    <path d="M60 60C64 46 78 44 86 56C78 64 66 64 60 60Z" fill="rgba(52,211,153,0.3)" stroke="#34d399"/>
+                    <circle cx="58" cy="44" r="6" fill="rgba(244,201,93,0.3)" stroke="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "V",
+                enName: "TRUFFLE CREAM PASTA",
+                koName: "트러플 크림 파스타",
+                keywords: "꾸덕한 풍미 · 우아한 기분 전환 · 진한 여운",
+                accent: "text-amber-100",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M22 68H98C94 86 78 94 60 94C42 94 26 86 22 68Z" fill="rgba(254,243,199,0.18)" stroke="#F4C95D"/>
+                    <path d="M36 66C42 48 78 48 84 66" stroke="#fef3c7" stroke-width="2"/>
+                    <path d="M45 66C50 55 70 55 75 66" stroke="#fde68a" stroke-width="1.8"/>
+                    <circle cx="52" cy="52" r="3" fill="#F4C95D"/>
+                    <circle cx="68" cy="50" r="2.5" fill="#F4A28C"/>
+                    <line x1="60" y1="22" x2="60" y2="48" stroke="#F4C95D" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "VI",
+                enName: "SPICY KIMCHI STEW",
+                koName: "얼큰한 김치찌개 정식",
+                keywords: "속 뚫리는 칼칼함 · 든든한 집밥 온기 · 실패 없는 정석",
+                accent: "text-red-400",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <rect x="26" y="56" width="68" height="32" rx="12" fill="rgba(239,68,68,0.22)" stroke="#F4C95D"/>
+                    <line x1="18" y1="62" x2="26" y2="62" stroke="#F4C95D" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="94" y1="62" x2="102" y2="62" stroke="#F4C95D" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M36 66C46 60 54 70 62 64C70 58 78 68 86 64" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M46 44C44 37 49 32 47 26M60 41C58 34 63 29 61 23M74 44C72 37 77 32 75 26" stroke="#F4C95D" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "VII",
+                enName: "JUICY CRAFT BURGER",
+                koName: "육즙 가득 수제버거",
+                keywords: "풍성한 한 입 · 즉각적인 행복 · 확실한 포만감",
+                accent: "text-amber-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M32 54C32 38 44 30 60 30C76 30 88 38 88 54H32Z" fill="rgba(244,201,93,0.28)" stroke="#F4C95D"/>
+                    <path d="M28 60C36 57 44 63 52 60C60 57 68 63 76 60C84 57 88 61 92 60" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                    <rect x="30" y="65" width="60" height="9" rx="4.5" fill="rgba(244,162,140,0.35)" stroke="#F4A28C"/>
+                    <path d="M33 78H87V84C87 88 83 91 79 91H41C37 91 33 88 33 84V78Z" fill="rgba(244,201,93,0.22)" stroke="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "VIII",
+                enName: "CROFFLE & CAFE LATTE",
+                koName: "달콤바삭 크로플 & 라떼",
+                keywords: "고소한 버터향 · 달콤한 브레이크 · 여유로운 티타임",
+                accent: "text-amber-200",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <ellipse cx="48" cy="72" rx="24" ry="13" fill="rgba(244,201,93,0.24)" stroke="#F4C95D"/>
+                    <line x1="36" y1="66" x2="54" y2="79" stroke="#fde68a"/>
+                    <line x1="44" y1="62" x2="62" y2="75" stroke="#fde68a"/>
+                    <path d="M72 48H94V68C94 76 89 82 83 82C77 82 72 76 72 68V48Z" fill="rgba(244,162,140,0.22)" stroke="#F4A28C"/>
+                    <path d="M94 54H99C102 54 104 57 104 60C104 63 102 66 99 66H94" stroke="#F4A28C"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "IX",
+                enName: "CHARCOAL SPICY PORK",
+                koName: "불향 가득 직화 제육",
+                keywords: "강렬한 불향 · 묵직한 한 방 · 활력 100% 충전",
+                accent: "text-orange-400",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <ellipse cx="60" cy="72" rx="42" ry="20" fill="rgba(251,146,60,0.16)" stroke="#F4C95D"/>
+                    <path d="M44 64C44 52 52 46 56 36C62 44 68 48 66 64C62 68 48 68 44 64Z" fill="rgba(244,63,94,0.3)" stroke="#fb923c"/>
+                    <path d="M64 66C66 56 72 52 75 44C80 50 82 56 78 66" stroke="#fbbf24" stroke-linecap="round"/>
+                    <path d="M38 34L40 39L45 41L40 43L38 48L36 43L31 41L36 39L38 34Z" fill="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "X",
+                enName: "SOBA & SUSHI SET",
+                koName: "담백한 메밀소바 & 초밥",
+                keywords: "깔끔한 정갈함 · 산뜻한 목넘김 · 감각적인 한 끼",
+                accent: "text-sky-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <rect x="24" y="64" width="42" height="22" rx="6" fill="rgba(56,189,248,0.16)" stroke="#F4C95D"/>
+                    <path d="M32 64C36 52 54 52 58 64" stroke="#93c5fd" stroke-width="1.8"/>
+                    <rect x="72" y="68" width="24" height="12" rx="5" fill="rgba(255,255,255,0.18)" stroke="#F4C95D"/>
+                    <path d="M70 67C74 61 94 61 98 67" stroke="#F4A28C" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "XI",
+                enName: "SAVORY SPICY MALATANG",
+                koName: "고소한 마라탕",
+                keywords: "다채로운 커스텀 · 중독적인 얼얼함 · 개성 만점 선택",
+                accent: "text-rose-400",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M24 62H96C94 84 78 96 60 96C42 96 26 84 24 62Z" fill="rgba(225,29,72,0.22)" stroke="#F4C95D"/>
+                    <circle cx="44" cy="54" r="5" fill="rgba(251,113,133,0.4)" stroke="#fda4af"/>
+                    <circle cx="60" cy="50" r="6" fill="rgba(52,211,153,0.3)" stroke="#6ee7b7"/>
+                    <circle cx="76" cy="54" r="5" fill="rgba(251,191,36,0.35)" stroke="#fde047"/>
+                    <path d="M52 34C50 28 55 24 53 18M68 34C66 28 71 24 69 18" stroke="#F4A28C" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "XII",
+                enName: "WARM BEEF PHO",
+                koName: "따뜻한 쌀국수",
+                keywords: "부드러운 위안 · 속 편한 따뜻함 · 차분한 힐링",
+                accent: "text-teal-200",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M24 62H96C94 84 78 96 60 96C42 96 26 84 24 62Z" fill="rgba(45,212,191,0.14)" stroke="#F4C95D"/>
+                    <path d="M36 58C44 50 54 62 62 54C70 46 78 60 86 54" stroke="#99f6e4" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M46 38C44 32 49 27 47 21M60 35C58 29 63 24 61 18M74 38C72 32 77 27 75 21" stroke="#F4C95D" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "XIII",
+                enName: "WAFFLE & GELATO",
+                koName: "바삭달콤 와플 & 젤라또",
+                keywords: "달콤한 기분 전환 · 설레는 디저트 · 작은 사치",
+                accent: "text-roseGold",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <polygon points="30,84 90,84 78,60 42,60" fill="rgba(244,201,93,0.24)" stroke="#F4C95D"/>
+                    <line x1="50" y1="60" x2="45" y2="84" stroke="#fde68a"/>
+                    <line x1="60" y1="60" x2="60" y2="84" stroke="#fde68a"/>
+                    <line x1="70" y1="60" x2="75" y2="84" stroke="#fde68a"/>
+                    <path d="M46 60C46 47 52 38 60 38C68 38 74 47 74 60H46Z" fill="rgba(244,162,140,0.32)" stroke="#F4A28C"/>
+                    <circle cx="60" cy="33" r="4" fill="#fb7185"/>
+                </svg>`
+            },
+            {
+                category: "food",
+                badgeLabel: "FOOD ORACLE",
+                numeral: "XIV",
+                enName: "RICH MATCHA TIRAMISU",
+                koName: "진한 말차 티라미수",
+                keywords: "쌉싸름한 깊이 · 감성적인 휴식 · 여운 있는 달콤함",
+                accent: "text-emerald-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <rect x="30" y="48" width="60" height="36" rx="8" fill="rgba(16,185,129,0.2)" stroke="#F4C95D"/>
+                    <line x1="30" y1="60" x2="90" y2="60" stroke="#6ee7b7" stroke-width="2"/>
+                    <line x1="30" y1="72" x2="90" y2="72" stroke="#fde68a" stroke-width="1.6"/>
+                    <path d="M48 38C52 32 60 32 60 40C60 32 68 32 72 38" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
+
+        const LIFE_CARDS = [
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "I",
+                enName: "SERENE MOONLIGHT REST",
+                koName: "고요한 달빛 휴식",
+                keywords: "충분한 쉼표 · 내면의 충전 · 무리하지 않는 밤",
+                accent: "text-indigo-200",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M68 28C50 32 40 50 44 68C48 86 66 96 84 92C72 86 64 74 64 60C64 46 72 34 84 28C79 27 73 27 68 28Z" fill="rgba(167,139,250,0.25)" stroke="#F4C95D"/>
+                    <circle cx="40" cy="36" r="2.5" fill="#F4A28C"/>
+                    <circle cx="86" cy="48" r="2" fill="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "II",
+                enName: "LIGHTHEARTED FOOTSTEPS",
+                koName: "경쾌한 발걸음",
+                keywords: "가벼운 외출 · 기분 좋은 움직임 · 바람 쐬기",
+                accent: "text-emerald-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M26 78C44 64 64 64 94 42" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+                    <polyline points="74,40 94,42 90,62" stroke="#F4C95D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="42" cy="54" r="7" fill="rgba(52,211,153,0.22)" stroke="#34D399"/>
+                    <circle cx="64" cy="44" r="5" fill="rgba(244,201,93,0.25)" stroke="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "III",
+                enName: "GOLDEN INTUITION",
+                koName: "황금빛 직관",
+                keywords: "첫 느낌 신뢰 · 과감한 선택 · 지금이 타이밍",
+                accent: "text-warmGold",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <circle cx="60" cy="60" r="30" stroke="#F4C95D" stroke-dasharray="3 3"/>
+                    <polygon points="60,20 68,52 100,60 68,68 60,100 52,68 20,60 52,52" fill="rgba(244,201,93,0.24)" stroke="#F4C95D"/>
+                    <circle cx="60" cy="60" r="6" fill="#F4A28C"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "IV",
+                enName: "BLADE OF DECISIVE CLARITY",
+                koName: "단호한 정리의 칼",
+                keywords: "불필요한 고민 컷 · 비움의 미학 · 깔끔한 보류",
+                accent: "text-cyanAurora",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <line x1="60" y1="20" x2="60" y2="86" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+                    <line x1="42" y1="74" x2="78" y2="74" stroke="#F4C95D" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="60" cy="94" r="4" fill="#F4C95D"/>
+                    <path d="M36 44L84 44" stroke="rgba(244,162,140,0.6)" stroke-dasharray="3 3"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "V",
+                enName: "FLUTTERING LITTLE LUXURY",
+                koName: "설레는 작은 사치",
+                keywords: "나를 위한 선물 · 기분 좋은 소비 · 확실한 만족",
+                accent: "text-roseGold",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <rect x="32" y="50" width="56" height="42" rx="6" fill="rgba(244,201,93,0.18)" stroke="#F4C95D"/>
+                    <line x1="60" y1="50" x2="60" y2="92" stroke="#F4A28C" stroke-width="2"/>
+                    <line x1="32" y1="68" x2="88" y2="68" stroke="#F4A28C" stroke-width="2"/>
+                    <path d="M60 50C50 40 42 42 46 50M60 50C70 40 78 42 74 50" stroke="#F4C95D" stroke-width="1.8"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "VI",
+                enName: "TABLE OF WARM DIALOGUE",
+                koName: "따뜻한 대화의 테이블",
+                keywords: "함께하는 즐거움 · 진심 어린 소통 · 기분 좋은 만남",
+                accent: "text-roseGold",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <circle cx="48" cy="58" r="22" fill="rgba(244,162,140,0.2)" stroke="#F4A28C"/>
+                    <circle cx="72" cy="58" r="22" fill="rgba(244,201,93,0.2)" stroke="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "VII",
+                enName: "FLAME OF DEEP FOCUS",
+                koName: "집중의 불꽃",
+                keywords: "지금 당장 착수 · 미루기 종료 · 압축적인 몰입",
+                accent: "text-amber-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M60 24C74 42 84 54 84 70C84 84 73 94 60 94C47 94 36 84 36 70C36 58 44 48 50 42C50 50 56 54 60 50C62 42 60 32 60 24Z" fill="rgba(244,162,140,0.28)" stroke="#F4A28C"/>
+                    <circle cx="60" cy="74" r="8" fill="rgba(244,201,93,0.4)" stroke="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "VIII",
+                enName: "EASE ABOVE THE CLOUDS",
+                koName: "구름 위의 여유",
+                keywords: "느슨한 템포 · 마음의 여백 · 하루쯤 천천히",
+                accent: "text-sky-200",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <path d="M34 74H86C93 74 98 69 98 62C98 56 93 51 87 51C85 41 76 34 65 34C55 34 46 40 44 49C37 50 32 56 32 63C32 69 33 74 34 74Z" fill="rgba(56,189,248,0.18)" stroke="#38BDF8"/>
+                    <circle cx="76" cy="34" r="6" fill="rgba(244,201,93,0.35)" stroke="#F4C95D"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "IX",
+                enName: "WINDOW OF NEW INSPIRATION",
+                koName: "새로운 영감의 창",
+                keywords: "시선 전환 · 색다른 관점 · 창의적인 리프레시",
+                accent: "text-emeraldGlow",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <rect x="34" y="28" width="52" height="64" rx="26" fill="rgba(52,211,153,0.14)" stroke="#F4C95D"/>
+                    <line x1="60" y1="28" x2="60" y2="92" stroke="#F4C95D"/>
+                    <line x1="34" y1="62" x2="86" y2="62" stroke="#F4C95D"/>
+                    <path d="M60 40L62 46L68 48L62 50L60 56L58 50L52 48L58 46L60 40Z" fill="#34D399"/>
+                </svg>`
+            },
+            {
+                category: "life",
+                badgeLabel: "LIFE ORACLE",
+                numeral: "X",
+                enName: "UNFAMILIAR ALLEY ADVENTURE",
+                koName: "낯선 골목의 모험",
+                keywords: "안 가본 곳 탐험 · 호기심 따르기 · 뜻밖의 발견",
+                accent: "text-violet-300",
+                svg: `<svg class="w-28 h-28 mx-auto" viewBox="0 0 120 120" fill="none" stroke-width="1.7">
+                    <polygon points="60,22 70,50 98,60 70,70 60,98 50,70 22,60 50,50" fill="rgba(167,139,250,0.22)" stroke="#A78BFA"/>
+                    <circle cx="60" cy="60" r="6" fill="#F4C95D"/>
+                </svg>`
+            }
+        ];
+
+        const ALL_UNIFIED_CARDS = [...FOOD_CARDS, ...LIFE_CARDS];
+
+
+        /**
+         * 3. 카드 앞·뒷면 SVG 마크업 빌더 (황금 클로슈 + 천체 나침반 통합 뒷면)
+         */
+        function buildUnifiedCardBack(compact = false) {
+            return `
+                <div class="w-full h-full p-2 sm:p-2.5 flex flex-col justify-between relative">
+                    <div class="w-full h-full border border-warmGold/55 rounded-xl flex flex-col items-center justify-between p-2.5 sm:p-3.5 relative overflow-hidden bg-gradient-to-b from-warmGold/[0.07] via-transparent to-roseGold/[0.07]">
+                        <span class="font-serif text-[8px] sm:text-[10px] tracking-[0.24em] text-warmGold/90">DECIDE ART</span>
+                        
+                        <!-- 황금 클로슈(음식 덮개)와 천체 나침반이 조화된 아르누보 통합 일러스트 -->
+                        <svg class="${compact ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-32 h-32'} text-warmGold my-1" viewBox="0 0 140 140" fill="none">
+                            <circle cx="70" cy="70" r="60" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+                            <circle cx="70" cy="70" r="47" stroke="#F4A28C" stroke-width="0.9" stroke-opacity="0.75"/>
+                            <!-- 상단 천체 나침반 별 -->
+                            <polygon points="70,12 75,34 97,39 75,44 70,66 65,44 43,39 65,34" fill="rgba(244,162,140,0.16)" stroke="#F4A28C" stroke-width="1.2"/>
+                            <!-- 하단 황금 클로슈(음식 덮개) 아치 -->
+                            <path d="M34 86C34 65 50 51 70 51C90 51 106 65 106 86H34Z" fill="rgba(244,201,93,0.16)" stroke="#F4C95D" stroke-width="1.4"/>
+                            <circle cx="70" cy="46" r="4" fill="#F4C95D"/>
+                            <line x1="26" y1="91" x2="114" y2="91" stroke="#F4C95D" stroke-width="1.6" stroke-linecap="round"/>
+                            <!-- 하단 나침반 포인터 -->
+                            <polygon points="70,126 66,102 74,102" fill="#F4A28C"/>
+                        </svg>
+
+                        <span class="font-serif text-[8px] sm:text-[9px] tracking-[0.2em] text-roseGold/85 uppercase">Unified Oracle</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildUnifiedCardFront(card) {
+            const isFood = card.category === 'food';
+            const borderClass = isFood ? 'border-warmGold/55' : 'border-roseGold/55';
+            const headerColor = isFood ? 'text-warmGold' : 'text-roseGold';
+            const badgeBg = isFood
+                ? 'bg-warmGold/15 border-warmGold/40 text-warmGold'
+                : 'bg-roseGold/15 border-roseGold/40 text-roseGold';
+            const gradBg = isFood
+                ? 'from-warmGold/[0.07] to-transparent'
+                : 'from-roseGold/[0.07] to-transparent';
+
+            return `
+                <div class="w-full h-full p-3 flex flex-col justify-between relative">
+                    <div class="w-full h-full border ${borderClass} rounded-xl p-4 sm:p-5 flex flex-col items-center justify-between text-center relative bg-gradient-to-b ${gradBg}">
+                        <div class="w-full flex items-center justify-between text-[10px] font-serif tracking-widest ${headerColor}">
+                            <span>${card.badgeLabel}</span>
+                            <span class="px-2.5 py-0.5 rounded-full border ${badgeBg} font-bold">${card.numeral}</span>
+                        </div>
+
+                        <div class="my-2 transform scale-95 sm:scale-105">
+                            ${card.svg}
+                        </div>
+
+                        <div>
+                            <p class="font-serif text-xs sm:text-sm tracking-[0.14em] ${card.accent} font-bold uppercase">${card.enName}</p>
+                            <h4 class="text-xl sm:text-2xl font-bold text-white mt-0.5">${card.koName}</h4>
+                            <p class="text-[11px] text-slate-300/85 mt-2 pt-2 border-t border-white/10">${card.keywords}</p>
+                        </div>
+                    </div>
+                    <div class="holo-sheen"></div>
+                </div>
+            `;
+        }
+
+
+        /**
+         * 4. 이미지 리사이징(최대 1024px) 및 Base64 변환 유틸리티
+         */
+        function processImageFile(file, maxDimension = 1024) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('이미지 파일(JPG, PNG, WEBP 등)만 첨부할 수 있습니다.'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        const base64Data = dataUrl.split(',')[1];
+                        resolve({
+                            base64Data,
+                            mimeType: 'image/jpeg',
+                            previewUrl: dataUrl,
+                            fileName: file.name || 'clipboard_image.jpg'
+                        });
+                    };
+                    img.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+                    img.src = event.target.result;
+                };
+                reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+
+        /**
+         * 5. Gemini 멀티모달 API 호출 (지수 백오프 & 구조화된 JSON 응답)
+         */
+        async function callGeminiUnifiedOracle(systemPrompt, userPrompt, imageAttachment, fallbackFn) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const parts = [{ text: userPrompt }];
+            if (imageAttachment && imageAttachment.base64Data) {
+                parts.push({
+                    inlineData: {
+                        mimeType: imageAttachment.mimeType,
+                        data: imageAttachment.base64Data
+                    }
+                });
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            verdictBadge: { type: "STRING" },
+                            oracleStory: { type: "STRING" },
+                            actionAndPairingTip: { type: "STRING" }
+                        },
+                        required: ["verdictBadge", "oracleStory", "actionAndPairingTip"]
+                    }
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 14000);
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed.verdictBadge && parsed.oracleStory && parsed.actionAndPairingTip) {
+                            return parsed;
+                        }
+                    }
+                    throw new Error("Invalid JSON structure");
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    } else {
+                        return fallbackFn();
+                    }
+                }
+            }
+            return fallbackFn();
+        }
+
+
+        /**
+         * 6. 섹션 1 초기화: 통합 AI 카드 오라클 (단일 입력 + 단일 사진 + 통합/음식/일상 덱)
+         */
+        (function initUnifiedOracle() {
+            const stages = {
+                input: document.getElementById('oracle-stage-input'),
+                shuffling: document.getElementById('oracle-stage-shuffling'),
+                spread: document.getElementById('oracle-stage-spread'),
+                reading: document.getElementById('oracle-stage-reading')
+            };
+
+            const deckModeBtns = document.querySelectorAll('.deck-mode-btn');
+            const dropZone = document.getElementById('unified-drop-zone');
+            const inputEl = document.getElementById('unified-question-input');
+            const clearBtn = document.getElementById('unified-clear-btn');
+            const fileInput = document.getElementById('unified-file-input');
+            const attachBtn = document.getElementById('unified-attach-btn');
+            const previewBar = document.getElementById('unified-preview-bar');
+            const previewImg = document.getElementById('unified-preview-img');
+            const previewName = document.getElementById('unified-preview-name');
+            const removeImgBtn = document.getElementById('unified-remove-img-btn');
+            const alertEl = document.getElementById('unified-input-alert');
+
+            const quickChips = document.querySelectorAll('.quick-example-chip');
+            const shuffleBtn = document.getElementById('unified-shuffle-btn');
+
+            const shufflingModeTag = document.getElementById('shuffling-mode-tag');
+            const shufflingQuestionBadge = document.getElementById('shuffling-question-badge');
+            const shufflingStatusTitle = document.getElementById('shuffling-status-title');
+
+            const spreadModeBadge = document.getElementById('spread-mode-badge');
+            const spreadQuestionBadge = document.getElementById('spread-question-badge');
+            const spreadContainer = document.getElementById('unified-spread-container');
+
+            const readingQuestionDisplay = document.getElementById('reading-question-display');
+            const readingPhotoBadge = document.getElementById('reading-photo-badge');
+            const readingPhotoThumb = document.getElementById('reading-photo-thumb');
+            const revealedCardInner = document.getElementById('revealed-card-inner');
+            const revealedCardBack = document.getElementById('revealed-card-back');
+            const revealedCardFront = document.getElementById('revealed-card-front');
+
+            const loadingEl = document.getElementById('oracle-ai-loading');
+            const contentEl = document.getElementById('oracle-ai-content');
+            const verdictBadgeEl = document.getElementById('oracle-verdict-badge');
+            const readingStoryEl = document.getElementById('oracle-reading-story');
+            const actionPairingEl = document.getElementById('oracle-action-pairing');
+
+            const redrawBtn = document.getElementById('oracle-redraw-btn');
+            const resetBtns = document.querySelectorAll('.oracle-reset-btn');
+
+            let selectedMode = 'all'; // 'all' | 'food' | 'life'
+            let currentQuestion = '';
+            let currentImage = null;
+
+            const MODE_META = {
+                all: {
+                    label: '✨ 전체 통합 덱 (24종)',
+                    shuffleText: 'AI 오라클이 24종의 미식·일상 카드를 한데 섞고 있습니다...',
+                    deck: ALL_UNIFIED_CARDS
+                },
+                food: {
+                    label: '🍽️ 음식·메뉴 덱 (14종)',
+                    shuffleText: 'AI 셰프가 14종의 아티스틱 미식 카드를 셔플하고 있습니다...',
+                    deck: FOOD_CARDS
+                },
+                life: {
+                    label: '🧭 일상·소비·휴식 덱 (10종)',
+                    shuffleText: 'AI 카운슬러가 10종의 일상 무드 카드를 배열하고 있습니다...',
+                    deck: LIFE_CARDS
+                }
+            };
+
+            function setDeckMode(mode) {
+                selectedMode = mode;
+                deckModeBtns.forEach(btn => {
+                    const isActive = btn.dataset.mode === mode;
+                    if (isActive) {
+                        btn.className = 'deck-mode-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all bg-gradient-to-r from-warmGold/25 to-roseGold/25 border-warmGold text-warmGold shadow-md shadow-warmGold/15';
+                    } else {
+                        btn.className = 'deck-mode-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all bg-white/[0.04] border-white/15 text-slate-300 hover:border-warmGold/50 hover:text-warmGold';
+                    }
+                });
+            }
+
+            deckModeBtns.forEach(btn => {
+                btn.addEventListener('click', () => setDeckMode(btn.dataset.mode));
+            });
+
+            function showStage(target) {
+                Object.values(stages).forEach(el => el.classList.add('hidden'));
+                target.classList.remove('hidden');
+            }
+
+            // 이미지 파일 처리 및 미리보기 반영
+            async function attachImageFile(file) {
+                try {
+                    const processed = await processImageFile(file, 1024);
+                    currentImage = processed;
+                    previewImg.src = processed.previewUrl;
+                    previewName.textContent = processed.fileName;
+                    previewBar.classList.remove('hidden');
+                    alertEl.classList.add('hidden');
+                } catch (err) {
+                    alertEl.textContent = err.message || '이미지를 처리하는 중 문제가 발생했습니다.';
+                    alertEl.classList.remove('hidden');
+                }
+            }
+
+            attachBtn.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (file) attachImageFile(file);
+                fileInput.value = '';
+            });
+
+            removeImgBtn.addEventListener('click', () => {
+                currentImage = null;
+                previewBar.classList.add('hidden');
+                previewImg.src = '';
+                fileInput.value = '';
+            });
+
+            // 통합 영역 전체 드래그 앤 드롭(Drag & Drop) 지원
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drop-zone-active');
+            });
+
+            dropZone.addEventListener('dragleave', (e) => {
+                if (!dropZone.contains(e.relatedTarget)) {
+                    dropZone.classList.remove('drop-zone-active');
+                }
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drop-zone-active');
+                const file = e.dataTransfer?.files?.[0];
+                if (file) attachImageFile(file);
+            });
+
+            // 클립보드 붙여넣기(Ctrl+V) 전역 지원
+            window.addEventListener('paste', (e) => {
+                if (stages.input.classList.contains('hidden')) return;
+                const items = e.clipboardData?.items;
+                if (!items) return;
+                for (const item of items) {
+                    if (item.type.startsWith('image/')) {
+                        const file = item.getAsFile();
+                        if (file) {
+                            e.preventDefault();
+                            attachImageFile(file);
+                            break;
+                        }
+                    }
+                }
+            });
+
+            inputEl.addEventListener('input', () => {
+                alertEl.classList.add('hidden');
+                clearBtn.classList.toggle('hidden', inputEl.value.trim().length === 0);
+            });
+
+            clearBtn.addEventListener('click', () => {
+                inputEl.value = '';
+                clearBtn.classList.add('hidden');
+                inputEl.focus();
+            });
+
+            // 빠른 예시 칩 클릭 시 질문과 추천 덱 모드 자동 세팅
+            quickChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    inputEl.value = chip.textContent.trim();
+                    clearBtn.classList.remove('hidden');
+                    alertEl.classList.add('hidden');
+                    if (chip.dataset.mode) {
+                        setDeckMode(chip.dataset.mode);
+                    }
+                });
+            });
+
+            function drawSevenFromPool(pool) {
+                const copy = [...pool];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy.slice(0, 7);
+            }
+
+            function render7CardArchSpread(cards) {
+                spreadContainer.innerHTML = '';
+                const isDesktop = window.innerWidth >= 768;
+                const archAngles = [-12, -8, -4, 0, 4, 8, 12];
+                const archOffsets = [22, 11, 3, 0, 3, 11, 22];
+
+                cards.forEach((card, idx) => {
+                    const slot = document.createElement('div');
+                    slot.className = 'oracle-spread-slot w-24 h-36 sm:w-28 sm:h-44 md:w-28 md:h-44 lg:w-32 lg:h-48 shrink-0';
+                    slot.style.animationDelay = `${idx * 0.06}s`;
+                    slot.style.setProperty(
+                        '--spread-transform',
+                        isDesktop ? `translateY(${archOffsets[idx]}px) rotate(${archAngles[idx]}deg)` : 'translateY(0px) rotate(0deg)'
+                    );
+
+                    slot.innerHTML = `
+                        <div class="oracle-card-inner w-full h-full">
+                            <div class="card-face card-back-unified">
+                                ${buildUnifiedCardBack(true)}
+                                <div class="holo-sheen"></div>
+                            </div>
+                        </div>
+                    `;
+
+                    const inner = slot.querySelector('.oracle-card-inner');
+                    inner.addEventListener('mousemove', (e) => {
+                        const rect = inner.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        inner.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                        inner.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+                        const rotY = ((x / rect.width) - 0.5) * 22;
+                        const rotX = ((y / rect.height) - 0.5) * -22;
+                        inner.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+                    });
+
+                    inner.addEventListener('mouseleave', () => {
+                        inner.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                    });
+
+                    inner.addEventListener('click', () => handleRevealAndAnalyze(card));
+                    spreadContainer.appendChild(slot);
+                });
+            }
+
+            function startUnifiedShuffle(q) {
+                currentQuestion = q;
+                const meta = MODE_META[selectedMode];
+
+                shufflingModeTag.textContent = meta.label;
+                shufflingQuestionBadge.textContent = currentImage
+                    ? `📷 “ ${currentQuestion} ”`
+                    : `“ ${currentQuestion} ”`;
+                shufflingStatusTitle.textContent = meta.shuffleText;
+                showStage(stages.shuffling);
+
+                setTimeout(() => {
+                    const sevenCards = drawSevenFromPool(meta.deck);
+                    spreadModeBadge.textContent = meta.label;
+                    spreadQuestionBadge.textContent = currentImage
+                        ? `📷 Q. ${currentQuestion}`
+                        : `Q. ${currentQuestion}`;
+                    render7CardArchSpread(sevenCards);
+                    showStage(stages.spread);
+                }, 1300);
+            }
+
+            shuffleBtn.addEventListener('click', () => {
+                let q = inputEl.value.trim();
+                // 텍스트 없이 사진만 첨부한 경우 덱 모드에 맞는 기본 질문 자동 보완
+                if (!q && currentImage) {
+                    if (selectedMode === 'food') {
+                        q = '첨부한 사진을 보고 오늘 먹을 메뉴나 요리를 추천해 주세요';
+                    } else if (selectedMode === 'life') {
+                        q = '첨부한 사진을 보고 어떤 선택을 하는 게 좋을지 조언해 주세요';
+                    } else {
+                        q = '첨부한 사진 속 상황을 분석해 오늘 가장 좋은 선택을 추천해 주세요';
+                    }
+                }
+
+                if (!q && !currentImage) {
+                    alertEl.textContent = '고민 질문을 입력하거나 사진을 첨부해 주세요!';
+                    alertEl.classList.remove('hidden');
+                    inputEl.focus();
+                    return;
+                }
+                startUnifiedShuffle(q);
+            });
+
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') shuffleBtn.click();
+            });
+
+            function typeWriterEffect(element, text) {
+                element.textContent = '';
+                element.classList.add('typing-cursor');
+                let idx = 0;
+                function step() {
+                    if (idx < text.length) {
+                        element.textContent += text.charAt(idx);
+                        idx++;
+                        setTimeout(step, 16);
+                    } else {
+                        element.classList.remove('typing-cursor');
+                    }
+                }
+                step();
+            }
+
+            async function handleRevealAndAnalyze(card) {
+                readingQuestionDisplay.textContent = `“ ${currentQuestion} ”`;
+
+                if (currentImage) {
+                    readingPhotoThumb.src = currentImage.previewUrl;
+                    readingPhotoBadge.classList.remove('hidden');
+                } else {
+                    readingPhotoBadge.classList.add('hidden');
+                }
+
+                // 카드 앞뒷면 세팅
+                revealedCardInner.classList.remove('is-flipped');
+                revealedCardInner.style.transform = 'rotateY(0deg)';
+                revealedCardBack.innerHTML = buildUnifiedCardBack(false);
+                revealedCardFront.className = `card-face ${card.category === 'food' ? 'card-front-food' : 'card-front-life'}`;
+                revealedCardFront.innerHTML = buildUnifiedCardFront(card);
+
+                // 공개된 카드에도 호버 홀로그램 광택 연결
+                revealedCardInner.onmousemove = (e) => {
+                    const rect = revealedCardInner.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    revealedCardInner.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                    revealedCardInner.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+                };
+
+                loadingEl.classList.remove('hidden');
+                contentEl.classList.add('hidden');
+                showStage(stages.reading);
+
+                setTimeout(() => revealedCardInner.classList.add('is-flipped'), 240);
+                revealedCardInner.onclick = () => revealedCardInner.classList.toggle('is-flipped');
+
+                const cardTypeLabel = card.category === 'food' ? '음식·미식 카드(FOOD ORACLE)' : '일상·무드 카드(LIFE ORACLE)';
+                const systemPrompt = `당신은 음식 메뉴부터 쇼핑, 약속, 휴식, 복합 고민까지 한 번에 명쾌하게 풀어주는 'DECIDE ART 통합 AI 오라클'입니다. 사용자의 질문, 첨부된 사진(있는 경우 사진 속 식재료, 메뉴판, 쇼핑 아이템 비교, 공간 분위기 등), 그리고 사용자가 직감으로 뽑은 카드(${cardTypeLabel})의 상징을 입체적으로 연결해 따뜻하고 위트 있는 결정을 내려주세요. 특히 복합 고민("메뉴랑 뭐 하고 놀지 골라줘" 등)이나 음식 질문에 일상 카드가 뽑히거나, 일상 질문에 음식 카드가 뽑히더라도 그 카드의 맛·온도·분위기·에너지를 질문의 모든 요소와 창의적으로 엮어 명쾌한 결론을 제시해야 합니다. 자연스러운 한국어(해요체)로 작성하세요.`;
+
+                const photoInstruction = currentImage
+                    ? `\n[첨부 사진 멀티모달 분석 지침]: 사용자가 함께 첨부한 사진 속 대상(식재료, 냉장고 내부, 메뉴판, 옷·가방·아이템 후보, 공간 상태 등)을 구체적으로 언급하면서, 뽑힌 '${card.koName}' 카드의 상징과 결합해 최종 선택을 내려주세요.`
+                    : '';
+
+                const userPrompt = `사용자 질문: "${currentQuestion}"
+선택된 카드 분류: ${cardTypeLabel}
+선택된 카드 이름: ${card.numeral}. ${card.koName} (${card.enName})
+카드 핵심 키워드: ${card.keywords}${photoInstruction}
+
+다음 3가지 항목을 JSON으로 작성해 주세요:
+1. verdictBadge: 질문에 대해 망설임을 끝내는 명쾌한 최종 결정 결론 배지 (예: "🍽️ 오늘의 확정 조합: 매콤달콤 떡볶이 + 집콕 영화!", "✨ 망설임 끝! 지금 바로 선택하세요!", 30자 이내)
+2. oracleStory: 질문(및 첨부 사진 속 요소)과 뽑은 '${card.koName}' 카드의 맛·온도·감성 키워드를 엮어 왜 이 선택이 지금 가장 완벽한지 들려주는 따뜻하고 위트 있는 3~4문장 풀이
+3. actionAndPairingTip: 오늘 바로 실행할 1줄 행동 팁과 함께 곁들이면 좋은 행운의 음료·사이드·무드 페어링 추천 (1~2문장)`;
+
+                const result = await callGeminiUnifiedOracle(
+                    systemPrompt,
+                    userPrompt,
+                    currentImage,
+                    () => ({
+                        verdictBadge: card.category === 'food'
+                            ? `🍽️ 오늘의 운명 픽: ${card.koName}!`
+                            : `✨ 오늘의 방향 픽: ${card.koName}!`,
+                        oracleStory: currentImage
+                            ? `첨부해 주신 사진 속 분위기와 직감으로 뽑으신 '${card.numeral}. ${card.koName}' 카드의 '${card.keywords}' 에너지가 절묘하게 맞물렸어요. 사진에서 느껴지는 오늘의 컨디션과 "${currentQuestion}"라는 고민을 나란히 놓고 보면, 가장 후회 없고 기분 좋은 선택지는 이미 선명하게 드러나 있습니다. 망설임은 여기서 내려놓고 카드가 가리킨 방향대로 가볍게 움직여 보세요!`
+                            : `직감으로 뽑으신 '${card.numeral}. ${card.koName}' 카드는 '${card.keywords}'의 에너지를 품고 있어요. "${currentQuestion}"라는 고민 앞에서 여러 선택지가 머릿속을 맴돌았지만, 지금 당신의 컨디션과 기분이 가장 원하는 리듬은 바로 이 카드의 결에 닿아 있습니다. 첫 직감이 이끈 선택을 믿고 오늘 하루를 기분 좋게 채워보세요!`,
+                        actionAndPairingTip: card.category === 'food'
+                            ? `지금 바로 ${card.koName}를 주문하거나 준비해 보세요! 시원한 탄산수나 아이스 아메리카노 한 잔을 곁들이면 만족감이 두 배가 됩니다.`
+                            : `타이머 2분을 재고 지금 결정한 행동을 바로 시작해 보세요! 좋아하는 플레이리스트와 따뜻한 차 한 잔을 페어링하면 완벽해요.`
+                    })
+                );
+
+                loadingEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+                verdictBadgeEl.textContent = result.verdictBadge;
+                actionPairingEl.textContent = result.actionAndPairingTip;
+                typeWriterEffect(readingStoryEl, result.oracleStory);
+            }
+
+            redrawBtn.addEventListener('click', () => {
+                if (currentQuestion) startUnifiedShuffle(currentQuestion);
+            });
+
+            resetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showStage(stages.input);
+                    inputEl.focus();
+                });
+            });
+        })();
+
+
+        /**
+         * 7. 섹션 2 초기화: 직접 선택지 5초 결정기 (2~4지선다 룰렛)
+         */
+        (function initChoiceRoulette() {
+            const choiceInputs = document.querySelectorAll('.choice-input');
+            const choiceBoxes = document.querySelectorAll('.choice-box');
+            const decideNowBtn = document.getElementById('decide-now-btn');
+            const clearChoicesBtn = document.getElementById('clear-choices-btn');
+            const customAlert = document.getElementById('custom-alert');
+            const customResultArea = document.getElementById('custom-result-area');
+            const winnerText = document.getElementById('winner-text');
+            const winnerSubtext = document.getElementById('winner-subtext');
+            const presetBtns = document.querySelectorAll('.preset-btn');
+
+            const wittySubtexts = [
+                "더 이상 뒤돌아보지 마세요. 지금 이 선택이 가장 완벽한 타이밍입니다!",
+                "5초 룰렛이 멈춘 곳에서 바로 실행에 옮겨보세요.",
+                "만약 결과를 보고 살짝 아쉬웠다면, 사실 당신의 진짜 마음은 반대쪽에 있었다는 뜻이에요!",
+                "고민은 끝났습니다. 이제 선택한 결과를 최고로 만드는 일만 남았어요."
+            ];
+
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const items = btn.dataset.choices.split(',');
+                    choiceInputs.forEach((input, idx) => {
+                        input.value = items[idx] || '';
+                    });
+                    resetChoiceVisuals();
+                });
+            });
+
+            function resetChoiceVisuals() {
+                customAlert.classList.add('hidden');
+                customResultArea.classList.add('hidden');
+                choiceBoxes.forEach(box => {
+                    box.classList.remove('choice-highlight', 'choice-winner');
+                });
+            }
+
+            clearChoicesBtn.addEventListener('click', () => {
+                choiceInputs.forEach(input => input.value = '');
+                resetChoiceVisuals();
+            });
+
+            let isRolling = false;
+
+            decideNowBtn.addEventListener('click', () => {
+                if (isRolling) return;
+
+                const validEntries = [];
+                choiceInputs.forEach((input, idx) => {
+                    const val = input.value.trim();
+                    if (val.length > 0) {
+                        validEntries.push({ text: val, box: choiceBoxes[idx] });
+                    }
+                });
+
+                if (validEntries.length < 2) {
+                    customAlert.classList.remove('hidden');
+                    return;
+                }
+
+                resetChoiceVisuals();
+                isRolling = true;
+                decideNowBtn.disabled = true;
+                decideNowBtn.classList.add('opacity-70');
+
+                let step = 0;
+                const totalSteps = 18;
+                const finalWinnerIndex = Math.floor(Math.random() * validEntries.length);
+
+                const interval = setInterval(() => {
+                    validEntries.forEach(entry => entry.box.classList.remove('choice-highlight'));
+                    const currentIndex = step % validEntries.length;
+                    validEntries[currentIndex].box.classList.add('choice-highlight');
+                    step++;
+
+                    if (step > totalSteps) {
+                        clearInterval(interval);
+                        validEntries.forEach(entry => entry.box.classList.remove('choice-highlight'));
+                        
+                        const winner = validEntries[finalWinnerIndex];
+                        winner.box.classList.add('choice-winner');
+
+                        winnerText.textContent = `“ ${winner.text} ”`;
+                        winnerSubtext.textContent = wittySubtexts[Math.floor(Math.random() * wittySubtexts.length)];
+                        customResultArea.classList.remove('hidden');
+
+                        isRolling = false;
+                        decideNowBtn.disabled = false;
+                        decideNowBtn.classList.remove('opacity-70');
+                    }
+                }, 90);
+            });
+        })();
+    </script>
+</body>
+</html>
