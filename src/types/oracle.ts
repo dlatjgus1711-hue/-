@@ -23,6 +23,7 @@ export interface ImageAttachment {
 }
 
 export interface OracleReadingResult {
+  source?: 'gemini' | 'deck';
   detectedDomain?: DeckMode;
   verdictBadge: string;
   oracleStory: string;
